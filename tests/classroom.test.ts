@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createClassroomApi, listTopics } from "../src/classroom.js";
-import { createTokenProvider, buildAuthUrl, exchangeCode, SCOPES } from "../src/auth.js";
+import { SCOPES } from "../src/auth.js";
 import { createServer } from "../src/server.js";
 import { tools } from "../src/tools.js";
 
@@ -137,7 +137,7 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
   return { text: res.content[0].text as string, isError: Boolean(res.isError) };
 }
 
-describe("google-classroom-student-mcp", () => {
+describe("google-classroom-student-mcp-for-muse", () => {
   it("listTopics maps courses.topics.list items and skips incomplete ones", async () => {
     const calls: Array<[string, string]> = [];
     const api = {
@@ -156,7 +156,7 @@ describe("google-classroom-student-mcp", () => {
 
   it("exposes only read-only tools", async () => {
     const { tools } = await (await connect()).listTools();
-    expect(tools.length).toBe(14);
+    expect(tools.length).toBe(13);
     for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
   });
 
@@ -642,23 +642,6 @@ describe("google-classroom-student-mcp", () => {
     );
   });
 
-  it("lists the teachers of a class with their email when Classroom shares it", async () => {
-    const c = await connect();
-    expect((await call(c, "get_course_teachers", { course_id: "100" })).text).toBe("- Ms Rivera, rivera@school.test\n- Mr Chen");
-    expect((await call(c, "get_course_teachers", { course_id: "200" })).text).toBe("No teachers found.");
-  });
-
-  it("lists teachers for several classes with course_ids and course_name", async () => {
-    const c = await connect();
-    const many = (await call(c, "get_course_teachers", { course_ids: ["100", "200"] })).text;
-    expect(many).toContain(":\n- Ms Rivera, rivera@school.test\n- Mr Chen");
-    expect(many).toContain(":\nNo teachers found.");
-    const named = (await call(c, "get_course_teachers", { course_name: "math" })).text;
-    expect(named).toContain("Ms Rivera");
-    const none = await call(c, "get_course_teachers", { course_name: "Chemistry" });
-    expect(none.text).toContain("No active class matches");
-  });
-
   it("keeps the plain list when the class has no topics or they cannot be read", async () => {
     const { text } = await call(await connect(), "get_course_materials", { course_id: "100" });
     expect(text.startsWith("- Slides week 3")).toBe(true);
@@ -720,7 +703,7 @@ describe("google-classroom-student-mcp", () => {
     const { text, isError } = await call(await connect("stale"), "get_my_courses");
     expect(isError).toBe(true);
     expect(text).toContain("Not signed in");
-    expect(text).toContain("Run `login` again to get a new refresh token");
+    expect(text).toContain("Reconnect the Google Classroom connection");
   });
 
   it("maps 403 and 404 to the README troubleshooting fixes", async () => {
@@ -736,29 +719,9 @@ describe("google-classroom-student-mcp", () => {
     expect(missing.text).toContain("Check the course or item ID");
   });
 
-  it("refreshes tokens, caches them and reports revoked tokens clearly", async () => {
-    const tokenUrl = `${base}/token`;
-    const good = createTokenProvider({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "rt-good" }, fetch, tokenUrl);
-    refreshCalls = 0;
-    expect(await good()).toBe("at-fresh");
-    expect(await good()).toBe("at-fresh");
-    expect(refreshCalls).toBe(1);
-    const bad = createTokenProvider({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "rt-old" }, fetch, tokenUrl);
-    await expect(bad()).rejects.toThrow(/expired or revoked/);
-    await expect(bad()).rejects.toThrow(/expires refresh tokens after 7 days/);
-    await expect(bad()).rejects.toThrow(/Run `login` again/);
-    expect(await createTokenProvider({ GOOGLE_ACCESS_TOKEN: "quick" })()).toBe("quick");
-    expect(() => createTokenProvider({})).toThrow(/No Google credentials/);
-  });
-
-  it("builds a read only sign in link and exchanges the code", async () => {
-    const link = new URL(buildAuthUrl("my-id", "http://127.0.0.1:5000"));
-    expect(link.searchParams.get("access_type")).toBe("offline");
-    expect(link.searchParams.get("scope")).toBe(SCOPES.join(" "));
-    // classroom.profile.emails only lets the app read email addresses, and has no .readonly twin
-    for (const s of SCOPES) expect(s.endsWith(".readonly") || s.endsWith("classroom.profile.emails")).toBe(true);
-    const ok = await exchangeCode({ clientId: "a", clientSecret: "b", code: "code-good", redirectUri: "http://x" }, fetch, `${base}/token`);
-    expect(ok.refresh_token).toBe("rt-good");
-    await expect(exchangeCode({ clientId: "a", clientSecret: "b", code: "other", redirectUri: "http://x" }, fetch, `${base}/token`)).rejects.toThrow(/refresh token/);
+  it("requests only read-only scopes, without roster or email access", () => {
+    for (const scope of SCOPES) expect(scope.endsWith(".readonly")).toBe(true);
+    expect(SCOPES.join(" ")).not.toContain("rosters");
+    expect(SCOPES.join(" ")).not.toContain("profile.emails");
   });
 });
