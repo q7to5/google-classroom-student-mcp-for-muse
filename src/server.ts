@@ -6,7 +6,7 @@ import { registerTools } from "./core/tools.js";
 import type { ClassroomApi } from "./classroom.js";
 import { tools } from "./tools.js";
 
-const PACKAGE_NAME = "google-classroom-student-mcp";
+const PACKAGE_NAME = "google-classroom-student-mcp-for-muse";
 
 /** Read a JSON file, or return undefined when it is missing or unreadable. */
 function readJsonFile(file: string): { name?: string; version?: string } | undefined {

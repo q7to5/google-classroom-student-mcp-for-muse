@@ -28,8 +28,8 @@ export interface IcsOptions {
   calendarName?: string;
 }
 
-const PRODID = "-//AnonymousOnyx22//google-classroom-student-mcp//EN";
-const UID_DOMAIN = "google-classroom-student-mcp";
+const PRODID = "-//google-classroom-student-mcp-for-muse//EN";
+const UID_DOMAIN = "google-classroom-student-mcp-for-muse";
 
 /** How long a timed due date blocks out in the calendar. */
 const TIMED_MINUTES = 30;

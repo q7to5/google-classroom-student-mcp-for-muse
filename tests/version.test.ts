@@ -18,13 +18,7 @@ describe("the version comes from package.json", () => {
     expect(VERSION).toBe(readRootJson("package.json").version);
   });
 
-  it("is the version the registry lists in server.json", () => {
-    const server = readRootJson("server.json");
-    expect(server.version).toBe(VERSION);
-    for (const pkg of server.packages) expect(pkg.version).toBe(VERSION);
-  });
-
-  it("finds the same package.json from the folder that ships to npm", () => {
+  it("finds the same package.json from the build folder", () => {
     expect(readPackageVersion(join(rootDir, "build", "src"))).toBe(VERSION);
     expect(readPackageVersion(join(rootDir, "src"))).toBe(VERSION);
   });
@@ -35,7 +29,7 @@ describe("the version comes from package.json", () => {
     const client = new Client({ name: "test", version: "0" });
     await Promise.all([server.connect(a), client.connect(b)]);
     const info = client.getServerVersion();
-    expect(info?.name).toBe("google-classroom-student-mcp");
+    expect(info?.name).toBe("google-classroom-student-mcp-for-muse");
     expect(info?.version).toBe(VERSION);
     await client.close();
   });

@@ -33,10 +33,10 @@ describe("buildIcs", () => {
     expect(lines(ics)).toEqual([
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//AnonymousOnyx22//google-classroom-student-mcp//EN",
+      "PRODID:-//google-classroom-student-mcp-for-muse//EN",
       "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT",
-      expect.stringMatching(/^UID:[0-9a-f]+-0@google-classroom-student-mcp$/),
+      expect.stringMatching(/^UID:[0-9a-f]+-0@google-classroom-student-mcp-for-muse$/),
       "DTSTAMP:20261026T120000Z",
       "DTSTART;VALUE=DATE:20261023",
       "DTEND;VALUE=DATE:20261024",
@@ -148,7 +148,7 @@ describe("buildIcs", () => {
     expect(lines(ics)).toEqual([
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//AnonymousOnyx22//google-classroom-student-mcp//EN",
+      "PRODID:-//google-classroom-student-mcp-for-muse//EN",
       "CALSCALE:GREGORIAN",
       "END:VCALENDAR",
     ]);
