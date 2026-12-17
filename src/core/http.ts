@@ -102,7 +102,7 @@ export function createClient(opts: ClientOptions): HttpClient {
 export function describeStatus(status: number): string {
   switch (status) {
     case 401:
-      return "Not signed in. Run `login` again to get a new refresh token. If you set GOOGLE_ACCESS_TOKEN instead, it stops working after about an hour.";
+      return "Not signed in. Reconnect the Google Classroom connection.";
     case 403:
       return "Access denied. Your school's Google admin may block third party apps. Ask your admin or use a personal account.";
     case 404:
