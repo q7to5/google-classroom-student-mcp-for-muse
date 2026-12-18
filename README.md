@@ -219,6 +219,7 @@ graded work only and says so.
   talks to are Google's.
 - Only the six read-only scopes above are requested. You can remove access
   any time at myaccount.google.com/permissions.
+- See [PRIVACY.md](./PRIVACY.md) and [TERMS.md](./TERMS.md).
 
 ## Development
 
