@@ -111,7 +111,39 @@ The project owner and the authorizing account do not need to be the same.
    down when the trial ends.
 2. Enable the **Google Classroom API** (APIs & Services > Library).
 3. Set up the **OAuth consent screen** as **External**, and add the school
-   account as a **test user**.
+   account as a **test user**. Then publish it to production before the
+   first authorization, so the grant does not expire after about 7 days
+   the way testing-mode grants involving sensitive scopes do:
+   - On the **Branding** page, fill in the app name, user support email,
+     and developer contact, plus homepage, privacy policy, and terms of
+     service URLs, with their domain added as an **authorized domain**
+     (keep `meta.ai`). The simplest option is to point them at this
+     repository:
+
+     - Homepage: `https://github.com/q7to5/google-classroom-student-mcp-for-muse`
+     - Privacy policy: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/PRIVACY.md`
+     - Terms of service: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/TERMS.md`
+     - Authorized domains: `meta.ai` and `github.com`
+
+     Publishing unverified does not check domain ownership, so this
+     works as-is (verified 2026-12-18), and the policy describes this
+     software accurately. The trade-offs: the contact in the policy is
+     not you, your app depends on this repository staying up, and if you
+     ever submit the app for verification, Google will require the
+     homepage and policy on a domain you own and have verified. For that
+     cleaner setup, host your own copies of [PRIVACY.md](./PRIVACY.md)
+     and [TERMS.md](./TERMS.md) with your contact address, on a site you
+     control, ideally with a `noindex` robots meta tag so identical
+     policy pages do not pile up in search results; creating a public
+     repository just to host the policy adds one more near-duplicate to
+     search indexes.
+   - On the **Audience** page, click **Publish app** and confirm. The app
+     stays unverified, which is fine for single-user use: expect an
+     unverified-app warning during authorization and a 100-user cap. Do
+     not submit a verification request.
+   - If you already authorized while in testing mode, reconnect once
+     after publishing: the longer-lived grant only applies to
+     authorizations issued after the change.
 4. Under **Credentials**, create an **OAuth client ID** of type **Web
    application**, with this authorized redirect URI:
 
@@ -161,24 +193,6 @@ The `access_type=offline&prompt=consent` parameters matter: without them
 Google may issue only a short-lived access token and no refresh token, and
 the connection drops within hours.
 
-While the OAuth app is in testing mode, grants involving sensitive scopes
-can still expire after about 7 days. To avoid weekly reconnects, publish
-the consent screen to production (Audience > Publish app). Publishing
-requires homepage and privacy policy URLs on the Branding page. Use your
-own copies: fork this repository or copy [PRIVACY.md](./PRIVACY.md) and
-[TERMS.md](./TERMS.md) into a public repository or site of yours (for
-example GitHub Pages), adjust the contact address, and point the Branding
-page at those URLs, with their domain added as an authorized domain.
-Pointing your app at this repository's URLs instead may pass the
-unverified publish step, but the homepage and policy would not be on a
-domain you own, the contact would not be you, and domain ownership
-verification for sensitive scopes would fail on `github.com`, so it is not
-the recommended setup.
-
-The app stays unverified, which is fine for single-user use: expect an
-unverified-app warning during authorization and a 100-user cap. Reconnect
-once after publishing: the longer-lived grant only applies to
-authorizations issued after the change.
 
 If calls later start failing with an authentication error, reconnect
 through the same details first.
