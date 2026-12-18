@@ -131,7 +131,7 @@ Register a custom OAuth connection (`oauth2_code`) with these details:
   "provider": "google-classroom",
   "auth_scheme": "oauth2_code",
   "issuer_domain": "accounts.google.com",
-  "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+  "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
   "token_url": "https://accounts.google.com/o/oauth2/token",
   "token_endpoint_auth_method": "client_secret_post",
   "scopes": "https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.student-submissions.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly https://www.googleapis.com/auth/classroom.topics.readonly",
@@ -157,9 +157,31 @@ If the connection was registered under a different name than
 `custom.google-classroom`, set `CLASSROOM_CREDENTIAL_NAME` to that name in
 the server's environment.
 
+The `access_type=offline&prompt=consent` parameters matter: without them
+Google may issue only a short-lived access token and no refresh token, and
+the connection drops within hours.
+
+While the OAuth app is in testing mode, grants involving sensitive scopes
+can still expire after about 7 days. To avoid weekly reconnects, publish
+the consent screen to production (Audience > Publish app). Publishing
+requires homepage and privacy policy URLs on the Branding page; you can
+point them at this repository:
+
+- Homepage: `https://github.com/q7to5/google-classroom-student-mcp-for-muse`
+- Privacy policy: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/PRIVACY.md`
+- Terms of service: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/TERMS.md`
+
+Add `github.com` as an authorized domain. The app stays unverified, which
+is fine for single-user use: expect an unverified-app warning during
+authorization and a 100-user cap. Google may ask for domain ownership
+verification for sensitive scopes; `github.com` cannot be verified as
+yours, so if publishing is blocked on that, host copies of the homepage
+and privacy policy on a domain you control (for example GitHub Pages) and
+use those URLs instead. Reconnect once after publishing: the longer-lived
+grant only applies to authorizations issued after the change.
+
 If calls later start failing with an authentication error, reconnect
-through the same details first: while the OAuth app is in testing mode,
-grants involving sensitive scopes can expire after about 7 days.
+through the same details first.
 
 ## Tools
 
