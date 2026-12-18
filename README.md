@@ -164,21 +164,21 @@ the connection drops within hours.
 While the OAuth app is in testing mode, grants involving sensitive scopes
 can still expire after about 7 days. To avoid weekly reconnects, publish
 the consent screen to production (Audience > Publish app). Publishing
-requires homepage and privacy policy URLs on the Branding page; you can
-point them at this repository:
+requires homepage and privacy policy URLs on the Branding page. Use your
+own copies: fork this repository or copy [PRIVACY.md](./PRIVACY.md) and
+[TERMS.md](./TERMS.md) into a public repository or site of yours (for
+example GitHub Pages), adjust the contact address, and point the Branding
+page at those URLs, with their domain added as an authorized domain.
+Pointing your app at this repository's URLs instead may pass the
+unverified publish step, but the homepage and policy would not be on a
+domain you own, the contact would not be you, and domain ownership
+verification for sensitive scopes would fail on `github.com`, so it is not
+the recommended setup.
 
-- Homepage: `https://github.com/q7to5/google-classroom-student-mcp-for-muse`
-- Privacy policy: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/PRIVACY.md`
-- Terms of service: `https://github.com/q7to5/google-classroom-student-mcp-for-muse/blob/main/TERMS.md`
-
-Add `github.com` as an authorized domain. The app stays unverified, which
-is fine for single-user use: expect an unverified-app warning during
-authorization and a 100-user cap. Google may ask for domain ownership
-verification for sensitive scopes; `github.com` cannot be verified as
-yours, so if publishing is blocked on that, host copies of the homepage
-and privacy policy on a domain you control (for example GitHub Pages) and
-use those URLs instead. Reconnect once after publishing: the longer-lived
-grant only applies to authorizations issued after the change.
+The app stays unverified, which is fine for single-user use: expect an
+unverified-app warning during authorization and a 100-user cap. Reconnect
+once after publishing: the longer-lived grant only applies to
+authorizations issued after the change.
 
 If calls later start failing with an authentication error, reconnect
 through the same details first.
