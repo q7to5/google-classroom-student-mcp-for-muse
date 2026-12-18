@@ -16,13 +16,11 @@ terminal.
 
 Not affiliated with Google or Meta. This is an unofficial fork.
 
-<!-- TODO before publishing: replace <your-github-username> below. -->
-
 ## Install
 
 Send this to your Muse:
 
-> Set up https://github.com/<your-github-username>/google-classroom-student-mcp-for-muse
+> Set up https://github.com/q7to5/google-classroom-student-mcp-for-muse
 > so you can read my Google Classroom, read-only. Follow the "For your agent"
 > section in its README, and ask me only for the steps that need my hands:
 > creating the Google Cloud project and approving OAuth access.
