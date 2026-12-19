@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 This project is a read-only MCP server that lets a student read their own
 Google Classroom data through Muse, Meta's personal AI agent. Each user
@@ -10,8 +10,8 @@ project, and the project authors never receive your data.
 
 ## What data is accessed
 
-With your authorization, the server requests six read-only Google Classroom
-scopes:
+With your authorization, the server requests seven read-only scopes: six
+for Google Classroom, and one for Google Drive:
 
 - `classroom.courses.readonly` — your classes
 - `classroom.coursework.me.readonly` — your coursework
@@ -20,10 +20,15 @@ scopes:
 - `classroom.announcements.readonly` — class announcements
 - `classroom.courseworkmaterials.readonly` — course materials
 - `classroom.topics.readonly` — course topics
+- `drive.readonly` — viewing and downloading files in your Drive. This is
+  a restricted scope and covers your whole Drive, not only Classroom
+  attachments; it is requested so assignment attachments can be read. You
+  can leave it out during setup if you do not need attachment contents.
 
 The data is used only to answer your own questions about your classes,
-assignments, due dates, missing work, grades, announcements, and materials.
-The server cannot submit, edit, or delete anything in Google Classroom.
+assignments, due dates, missing work, grades, announcements, materials,
+and attachments. The server cannot submit, edit, or delete anything in
+Google Classroom or Drive.
 
 ## How data is handled
 

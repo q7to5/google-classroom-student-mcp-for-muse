@@ -7,8 +7,8 @@ A fork of
 adapted for [Muse](https://muse.ai), Meta's personal AI agent. It is a
 read-only MCP server: it lets Muse read your classes,
 assignments, due dates, missing work, returned grades with teacher comments,
-announcements, and course materials. It can never turn in, edit, or delete
-anything.
+announcements, course materials, and assignment attachments. It can never
+turn in, edit, or delete anything.
 
 Credentials stay in Muse's Secure Vault. No client secret or refresh token
 ever enters a file, an environment variable, a command argument, or a
@@ -54,9 +54,11 @@ This fork is Muse-specific, and hardened accordingly:
   fetches a surrogate token (`hsurr:*`) from Muse's local auth service and
   refuses anything that is not a surrogate. The real token is swapped in
   only on approved requests to registered Google hosts.
-- OAuth scopes are reduced to six read-only scopes (courses, your coursework,
-  your submissions, announcements, coursework materials, topics). Upstream
-  also asked for roster and profile-email scopes.
+- OAuth scopes are reduced to seven read-only scopes (courses, your
+  coursework, your submissions, announcements, coursework materials, topics,
+  and Drive). Upstream also asked for roster and profile-email scopes. The
+  Drive scope is there so assignment attachments can be read; see step 3
+  for what it grants and how to leave it out.
 - The `get_course_teachers` tool is removed, along with the scopes it
   needed. There are 13 tools, all read-only.
 - All Classroom API calls are GET requests.
@@ -77,7 +79,7 @@ The MCP tools themselves should be portable to other personal agents
 fetches a surrogate token from Muse's local auth service, and the OAuth
 connection is registered through Muse's Secure Vault. On another agent,
 replace `createTokenProvider` in `src/auth.ts` with that platform's own
-OAuth or secret-store mechanism, keep the six read-only scopes, and do not
+OAuth or secret-store mechanism, keep the read-only scopes, and do not
 fall back to printing or storing secrets in plain text.
 
 ### 1. Get and build the code
@@ -109,7 +111,10 @@ The project owner and the authorizing account do not need to be the same.
    create a project. Ignore the free-trial offer: the Classroom API and an
    OAuth client need no billing account, and a trial project can be shut
    down when the trial ends.
-2. Enable the **Google Classroom API** (APIs & Services > Library).
+2. Enable the **Google Classroom API** and the **Google Drive API**
+   (APIs & Services > Library). The Drive API is what lets attachments
+   be downloaded; skip it only if you also leave out the Drive scope in
+   step 3.
 3. Set up the **OAuth consent screen** as **External**, and add the school
    account as a **test user**. Then publish it to production before the
    first authorization, so the grant does not expire after about 7 days
@@ -166,10 +171,26 @@ Register a custom OAuth connection (`oauth2_code`) with these details:
   "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
   "token_url": "https://accounts.google.com/o/oauth2/token",
   "token_endpoint_auth_method": "client_secret_post",
-  "scopes": "https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.student-submissions.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly https://www.googleapis.com/auth/classroom.topics.readonly",
-  "api_hosts": ["classroom.googleapis.com"]
+  "scopes": "https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.student-submissions.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly https://www.googleapis.com/auth/classroom.topics.readonly https://www.googleapis.com/auth/drive.readonly",
+  "api_hosts": ["classroom.googleapis.com", "www.googleapis.com"]
 }
 ```
+
+About the Drive scope: assignment attachments (the problem-set PDF, say)
+live in Drive, and the six Classroom scopes cannot read their contents.
+`drive.readonly` is a restricted scope: it allows viewing and downloading
+everything in the authorizing account's Drive, not just Classroom
+attachments. It is still read-only, and the token stays in the Secure
+Vault, but it is a wider grant than the rest, so decide deliberately. If
+you do not need attachment contents, leave `drive.readonly` out of the
+scopes (and skip enabling the Drive API); everything else works the same,
+and attachments show up as names and links only.
+
+The `www.googleapis.com` host matters: Drive downloads go to
+`GET https://www.googleapis.com/drive/v3/files/{fileId}?alt=media`, using
+the `materials[].driveFile.driveFile.id` from the coursework or materials
+response. Registering only `drive.googleapis.com` is not enough; requests
+then return 404 (verified 2026-12-19).
 
 The user enters the client ID and secret on the secure page and authorizes
 with the **school account**. If the school's Workspace admin blocks
@@ -251,8 +272,9 @@ graded work only and says so.
   Google. This code never sees the real token.
 - Nothing is sent to any other server by this project. The only hosts it
   talks to are Google's.
-- Only the six read-only scopes above are requested. You can remove access
-  any time at myaccount.google.com/permissions.
+- Only the seven read-only scopes above are requested (six if you leave
+  out Drive). You can remove access any time at
+  myaccount.google.com/permissions.
 - See [PRIVACY.md](./PRIVACY.md) and [TERMS.md](./TERMS.md).
 
 ## Development
